@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+
+# Virtualenv
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+thumbs.db
+
+# Model artifacts - consider using Git LFS instead of committing this
+model.keras
+
+# Dataset folders (do not commit large datasets)
+*/Bacteria/
+*/Fungi/
+*/Healthy/
+*/Pests/
+*/Virus/

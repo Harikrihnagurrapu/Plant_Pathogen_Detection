@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plant Disease Classifier</title>
+    <style>
+      :root {
+        --bg: #f6f9fb;
+        --card: #ffffff;
+        --muted: #6b7280;
+        --accent: #0ea5e9;
+        --accent-2: #3b82f6;
+        --success: #16a34a;
+        --danger: #ef4444;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font-family: Inter, Segoe UI, Roboto, Arial;
+        color: #0f172a;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 36px auto;
+        padding: 20px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 8px 30px rgba(2, 6, 23, 0.06);
+      }
+      .row {
+        display: flex;
+        gap: 18px;
+      }
+      .left {
+        width: 340px;
+      }
+      .right {
+        flex: 1;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .logo {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #e6fbff, #eef9ff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+      .title {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 4px;
+      }
+
+      .u-panel {
+        background: #fbfdff;
+        border: 1px solid #eef6fb;
+        padding: 14px;
+        border-radius: 10px;
+      }
+      .upload-area {
+        height: 220px;
+        border: 1px dashed #e6eef6;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 8px;
+        background: linear-gradient(180deg, #fff, #fbfdff);
+      }
+      .upload-area .icon {
+        font-size: 28px;
+      }
+      .btn {
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .pred-card {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        background: #fbfdff;
+        border-radius: 10px;
+        padding: 14px;
+        border: 1px solid #f0f6fb;
+      }
+      .thumb {
+        width: 220px;
+        height: 150px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid #e6eef6;
+      }
+      .pred-main {
+        flex: 1;
+      }
+      .pred-title {
+        font-size: 20px;
+        margin: 0;
+      }
+      .pred-meta {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 6px;
+      }
+
+      .prob-list {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .prob-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .prob-name {
+        width: 140px;
+        font-size: 14px;
+        color: #111827;
+      }
+      .prob-bar {
+        flex: 1;
+        background: #eef7ff;
+        border-radius: 999px;
+        height: 12px;
+        overflow: hidden;
+      }
+      .prob-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent-2), #06b6d4);
+        border-radius: 999px;
+      }
+      .prob-pct {
+        width: 64px;
+        text-align: right;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        color: #fff;
+        font-weight: 700;
+      }
+      .healthy {
+        background: var(--success);
+      }
+      .nothealthy {
+        background: var(--danger);
+      }
+
+      @media (max-width: 900px) {
+        .row {
+          flex-direction: column;
+        }
+        .left {
+          width: 100%;
+        }
+        .thumb {
+          width: 160px;
+          height: 110px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <div class="header">
+          <div class="logo">🌿</div>
+          <div>
+            <div class="title">Plant Health Predictor</div>
+            <div class="subtitle">
+              Upload a clear leaf photo — the model will identify likely
+              diseases.
+            </div>
+          </div>
+          <div style="margin-left: auto; color: var(--muted); font-size: 13px">
+            Model loads on first request
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 18px">
+          <div class="left">
+            <div class="u-panel">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 10px;
+                "
+              >
+                <div style="font-weight: 700">Choose or drop an image</div>
+                <button id="classBtnTop" class="btn">Classify</button>
+              </div>
+
+              <label class="upload-area" id="dropZone">
+                <input
+                  id="imageInput"
+                  type="file"
+                  accept="image/*"
+                  style="display: none"
+                />
+                <div class="icon">🖼️</div>
+                <div style="font-weight: 600">Choose or drop an image</div>
+                <div class="small">
+                  Best: single leaf close-up on neutral background
+                </div>
+              </label>
+
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-top: 12px;
+                "
+              >
+                <div class="small">Preview</div>
+                <button
+                  id="removeBtn"
+                  style="
+                    padding: 7px 12px;
+                    border-radius: 8px;
+                    border: 1px solid #e6eef6;
+                    background: #fff;
+                  "
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="right">
+            <h3 style="margin: 0 0 10px 0">Prediction</h3>
+            <div class="pred-card">
+              <img id="previewImg" class="thumb" src="" alt="preview" />
+              <div class="pred-main">
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 10px;
+                  "
+                >
+                  <div>
+                    <div id="predTitle" class="pred-title">No image chosen</div>
+                    <div id="predMeta" class="pred-meta">
+                      No prediction yet.
+                    </div>
+                  </div>
+                  <div id="healthBadgeWrap"></div>
+                </div>
+
+                <div id="probContainer" class="prob-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const input = document.getElementById("imageInput");
+      const drop = document.getElementById("dropZone");
+      const classBtn = document.getElementById("classBtnTop");
+      const removeBtn = document.getElementById("removeBtn");
+      const previewImg = document.getElementById("previewImg");
+      const predTitle = document.getElementById("predTitle");
+      const predMeta = document.getElementById("predMeta");
+      const probContainer = document.getElementById("probContainer");
+      const healthBadgeWrap = document.getElementById("healthBadgeWrap");
+
+      let currentFile = null;
+
+      drop.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        drop.style.borderColor = "#cfeffd";
+      });
+      drop.addEventListener("dragleave", (e) => {
+        e.preventDefault();
+        drop.style.borderColor = "";
+      });
+      drop.addEventListener("drop", (e) => {
+        e.preventDefault();
+        drop.style.borderColor = "";
+        const f = e.dataTransfer.files[0];
+        if (f) setFile(f);
+      });
+
+      input.addEventListener("change", () => {
+        if (input.files && input.files[0]) setFile(input.files[0]);
+      });
+      removeBtn.addEventListener("click", () => {
+        clearPreview();
+      });
+      classBtn.addEventListener("click", () => {
+        if (!currentFile) {
+          alert("Please choose an image first.");
+          return;
+        }
+        sendPredict(currentFile);
+      });
+
+      function setFile(file) {
+        currentFile = file;
+        const reader = new FileReader();
+        reader.onload = () => {
+          previewImg.src = reader.result;
+          predTitle.textContent = "Ready to classify";
+          predMeta.textContent = 'Click "Classify" to send to server.';
+          probContainer.innerHTML = "";
+          healthBadgeWrap.innerHTML = "";
+        };
+        reader.readAsDataURL(file);
+      }
+      function clearPreview() {
+        currentFile = null;
+        previewImg.src = "";
+        predTitle.textContent = "No image chosen";
+        predMeta.textContent = "No prediction yet.";
+        probContainer.innerHTML = "";
+        healthBadgeWrap.innerHTML = "";
+        input.value = "";
+      }
+
+      async function sendPredict(file) {
+        predTitle.textContent = "Classifying...";
+        predMeta.textContent =
+          "Model may take a few seconds to load on first request.";
+        const form = new FormData();
+        form.append("image", file);
+        try {
+          const resp = await fetch("/predict", { method: "POST", body: form });
+          const data = await resp.json();
+          if (!data.success) {
+            predTitle.textContent = "Error";
+            predMeta.textContent = data.error || "Unknown error";
+            return;
+          }
+
+          // top prediction
+          predTitle.textContent = data.class_name;
+          predMeta.textContent = `id: ${data.class_id} · confidence: ${(
+            data.confidence * 100
+          ).toFixed(2)}%`;
+
+          // healthy badge
+          healthBadgeWrap.innerHTML = "";
+          const badge = document.createElement("span");
+          badge.className =
+            "badge " +
+            (data.binary_label_by_threshold === "Healthy"
+              ? "healthy"
+              : "nothealthy");
+          badge.textContent = data.binary_label_by_threshold;
+          healthBadgeWrap.appendChild(badge);
+
+          // probabilities (already sorted desc)
+          probContainer.innerHTML = "";
+          for (const p of data.probabilities) {
+            const row = document.createElement("div");
+            row.className = "prob-row";
+            const name = document.createElement("div");
+            name.className = "prob-name";
+            name.textContent = p.class_name;
+            const bar = document.createElement("div");
+            bar.className = "prob-bar";
+            const fill = document.createElement("div");
+            fill.className = "prob-fill";
+            fill.style.width = Math.max(1, p.confidence * 100) + "%";
+            bar.appendChild(fill);
+            const pct = document.createElement("div");
+            pct.className = "prob-pct";
+            pct.textContent = (p.confidence * 100).toFixed(2) + "%";
+            row.appendChild(name);
+            row.appendChild(bar);
+            row.appendChild(pct);
+            probContainer.appendChild(row);
+          }
+        } catch (err) {
+          predTitle.textContent = "Request failed";
+          predMeta.textContent = String(err);
+        }
+      }
+    </script>
+  </body>
+</html>
