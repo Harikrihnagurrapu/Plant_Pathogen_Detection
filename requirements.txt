@@ -5,3 +5,8 @@ skLearn
 pandas
 matplotlib
 seaborn
+flask
+tensorflow
+pillow
+numpy
+keras
